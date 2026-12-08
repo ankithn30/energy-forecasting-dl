@@ -7,6 +7,32 @@ course at UConn. Every student forks this repo into their **own** energy project
 (OPIM 5512 uses a different repo, [`energy-forecasting`](https://github.com/drdave-teaching/energy-forecasting), with
 scikit-learn models. The two courses never share a repo, a function or a leaderboard.)
 
+## ForecastKnight: notebook results
+
+I trained and deployed Keras models to forecast Connecticut's electricity demand for the next 24 hours, refreshed hourly on Google Cloud. The models use the prior week of load, calendar features, and weather for Bradley International Airport. I trained on **2023–2024**, tuned on **2025**, and evaluated on a separate **2026** holdout.
+
+### 2026 holdout scores
+
+Skill is measured against **same hour yesterday**; higher is better. Point models use **MAE skill**, while interval models use **CRPS skill**. Coverage is the share of hours when actual demand fell inside the nominal 80% interval.
+
+| Notebook / model | Weather | MAE skill | CRPS skill | Hours inside the 80% range |
+| --- | --- | ---: | ---: | ---: |
+| [FP1: Basic 64-unit LSTM](FINAL_AnkithNagabandi_FP1_Basic_LSTM_Forecast.ipynb) | Observed | 52.5% | — | No range |
+| [FP1b: Tuned Conv1D + GRU128](Notebooks/FINAL_AnkithNagabandi_FP1b_Tune_Your_LSTM.ipynb) | Observed | 59.4% | — | No range |
+| [FP2: Final Conv1D + BiGRU128, widened 1.6×](Final_AnkithNagabandi_FP2_Probabilistic_LSTM.ipynb) | Observed | — | 71.7% | 73.0% |
+| FP2b: Calibrated LSTM reference (offline) | Observed | — | 71.4% | 66.5% |
+| FP2b: Tuned Conv1D + GRU64, widened 1.3× (offline) | Observed | — | 73.2% | 70.4% |
+
+- **FP1b tuning:** Across six rounds, the best point model lowered 2025 validation MAE from **92.7 to 87.3 MW**. In the matched FP1b comparison, 2026 MAE skill rose from **56.4% to 59.4%**. The 52.5% above is from the standalone FP1 run.
+- **FP2 model selection:** The final BiGRU lowered 2025 validation CRPS from **67.6 to 64.4 MW** versus the calibrated LSTM at nearly the same coverage. Widening the BiGRU interval **1.6×** increased average width from **214 to 343 MW** and raised coverage from **61.0% to 80.6%**. The 2026 holdout CRPS was **75.8 MW**.
+- **FP2b experiment:** In a separate offline comparison, tuning lowered 2026 CRPS from **76.1 to 71.3 MW**. The FP2b candidate was not deployed.
+
+### Live results
+
+In the [class leaderboard](https://storage.googleapis.com/opim5509-dl-leaderboard-f26/index.html) window ending Dec. 4, 2026, ForecastKnight recorded **55.1% CRPS skill** and **87% coverage** using National Weather Service forecasts. ISO New England scored **60.5%** skill, the class median **72.3%**, and same hour yesterday **0%**. The separate Part 2 ranges view reported an **80 MW average miss** and a **319 MW average interval width**.
+
+Live skill was **16.6 percentage points** below the 2026 holdout. Both the weather inputs and evaluation periods changed, so the gap does not isolate the effect of forecast weather. I would use ISO New England as the primary forecast and use ForecastKnight's upper bound to flag hours that warrant a closer reserve review.
+
 ## What runs every hour (Eastern time)
 
 | Minute | Cloud Function | Source | Writes to `gs://<bucket>/energy/` |
