@@ -18,12 +18,12 @@ Skill is measured against **same hour yesterday**; higher is better. Point model
 | Notebook / model | Weather (NWS ONLY) | MAE skill | CRPS skill | Hours inside the 80% range |
 | --- | --- | ---: | ---: | ---: |
 | [FP1: Basic 64-unit LSTM](FINAL_AnkithNagabandi_FP1_Basic_LSTM_Forecast.ipynb) | Observed | 52.5% | — | No range |
-| [FP1b: Tuned Conv1D + GRU128](Notebooks/FINAL_AnkithNagabandi_FP1b_Tune_Your_LSTM.ipynb) | Observed | 59.4% | — | No range |
+| [FP1b: Tuned Conv1D + GRU128](Notebooks/FINAL_AnkithNagabandi_FP1b_Tune_Your_LSTM.ipynb) | Observed | 59.4% | 48.8% | No range |
 | [FP2: Final Conv1D + BiGRU128, widened 1.6×](Final_AnkithNagabandi_FP2_Probabilistic_LSTM.ipynb) | Observed | — | 71.7% | 73.0% |
 
 - **FP1b tuning:** Across six rounds, the best point model lowered 2025 validation MAE from **92.7 to 87.3 MW**. In the matched FP1b comparison, 2026 MAE skill rose from **56.4% to 59.4%**. The 52.5% above is from the standalone FP1 run.
 - **FP2 model selection:** The final BiGRU lowered 2025 validation CRPS from **67.6 to 64.4 MW** versus the calibrated LSTM at nearly the same coverage. Widening the BiGRU interval **1.6×** increased average width from **214 to 343 MW** and raised coverage from **61.0% to 80.6%**. The 2026 holdout CRPS was **75.8 MW**.
-- **FP2b experiment:** In a separate offline comparison, tuning lowered 2026 CRPS from **76.1 to 71.3 MW**. The FP2b candidate was not deployed.
+- **FP2b experiment:** This was not deployed
 
 ### Live results
 
